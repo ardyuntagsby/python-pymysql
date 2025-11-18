@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Flask MySQL Connector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Gaya kustom opsional */
+        .card-header { font-weight: bold; }
+        .table th, .table td { vertical-align: middle; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Aplikasi CRUD Produk (Flask + MySQL Connector)</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                <strong>{{ message }}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">Tambah Produk Baru</div>
+                    <div class="card-body">
+                        <form action="{{ url_for('add_product') }}" method="POST">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Nama Produk</label>
+                                <input type="text" class="form-control" id="name" name="name" required placeholder="Contoh: Laptop Gaming">
+                            </div>
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Harga ($)</label>
+                                <input type="number" step="0.01" class="form-control" id="price" name="price" required placeholder="Contoh: 1250.00">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Simpan Produk</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">Daftar Produk</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nama</th>
+                                        <th>Harga</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in products %}
+                                    <tr>
+                                        <td>{{ product.id }}</td>
+                                        <td>{{ product.name }}</td>
+                                        <td>$ {{ "{:,.2f}".format(product.price) }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal{{ product.id }}">
+                                                Edit
+                                            </button>
+                                            
+                                            <form action="{{ url_for('delete', id=product.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk {{ product.name }} (ID: {{ product.id }})?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+
+                                    <div class="modal fade" id="editModal{{ product.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ product.id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-warning text-dark">
+                                                    <h5 class="modal-title" id="editModalLabel{{ product.id }}">Edit Produk</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ url_for('update', id=product.id) }}" method="POST">
+                                                <div class="modal-body">
+                                                    
+                                                        <div class="mb-3">
+                                                            <label for="name_edit_{{ product.id }}" class="form-label">Nama Produk</label>
+                                                            <input type="text" class="form-control" id="name_edit_{{ product.id }}" name="name" value="{{ product.name }}" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="price_edit_{{ product.id }}" class="form-label">Harga ($)</label>
+                                                            <input type="number" step="0.01" class="form-control" id="price_edit_{{ product.id }}" name="price" value="{{ product.price }}" required>
+                                                        </div>
+                                                    
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                                                </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
